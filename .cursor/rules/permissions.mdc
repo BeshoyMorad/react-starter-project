@@ -1,0 +1,7 @@
+---
+description: Permissions in this app. Mirrors .claude/rules/permissions.md
+globs: src/utils/permissions.ts, src/router/guards/**, **/*.tsx
+alwaysApply: false
+---
+
+Read and follow [permissions.md](mdc:.claude/rules/permissions.md). It is the single source for this rule; do not copy it here.

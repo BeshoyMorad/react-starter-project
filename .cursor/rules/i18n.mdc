@@ -1,0 +1,7 @@
+---
+description: i18n (react-i18next). Mirrors .claude/rules/i18n.md
+globs: src/locales/**, **/*.tsx
+alwaysApply: false
+---
+
+Read and follow [i18n.md](mdc:.claude/rules/i18n.md). It is the single source for this rule; do not copy it here.

@@ -1,0 +1,66 @@
+{
+  "mixed": {
+    "default": "{path} غير صالح",
+    "required": "{path} حقل مطلوب",
+    "defined": "يجب تحديد {path}",
+    "notNull": "لا يمكن أن يكون {path} فارغاً",
+    "oneOf": "يجب أن يكون {path} إحدى القيم التالية: {values}",
+    "notOneOf": "يجب ألا يكون {path} إحدى القيم التالية: {values}",
+    "notType": "يجب أن يكون {path} من نوع {type}"
+  },
+  "string": {
+    "length": "يجب أن يكون {path} بطول {length} حرفاً بالضبط",
+    "min": "يجب أن يكون {path} {min} أحرف على الأقل",
+    "max": "يجب ألا يزيد {path} عن {max} حرفاً",
+    "matches": "يجب أن يطابق {path} الصيغة المطلوبة",
+    "email": "يجب أن يكون {path} بريداً إلكترونياً صالحاً",
+    "url": "يجب أن يكون {path} رابطاً صالحاً",
+    "uuid": "يجب أن يكون {path} معرف UUID صالحاً",
+    "datetime": "يجب أن يكون {path} تاريخاً ووقتاً صالحين",
+    "datetime_offset": "يجب أن يتضمن {path} إزاحة زمنية صالحة",
+    "datetime_precision": "يجب أن تكون دقة {path} الزمنية {precision}",
+    "trim": "يجب ألا يحتوي {path} على مسافات في البداية أو النهاية",
+    "lowercase": "يجب أن يكون {path} بأحرف صغيرة",
+    "uppercase": "يجب أن يكون {path} بأحرف كبيرة"
+  },
+  "number": {
+    "min": "يجب أن يكون {path} أكبر من أو يساوي {min}",
+    "max": "يجب أن يكون {path} أصغر من أو يساوي {max}",
+    "lessThan": "يجب أن يكون {path} أقل من {less}",
+    "moreThan": "يجب أن يكون {path} أكبر من {more}",
+    "positive": "يجب أن يكون {path} رقماً موجباً",
+    "negative": "يجب أن يكون {path} رقماً سالباً",
+    "integer": "يجب أن يكون {path} عدداً صحيحاً"
+  },
+  "date": {
+    "min": "يجب أن يكون {path} بعد {min}",
+    "max": "يجب أن يكون {path} قبل {max}"
+  },
+  "boolean": {
+    "isValue": "يجب أن يكون {path} {value}"
+  },
+  "object": {
+    "noUnknown": "يحتوي {path} على حقول غير معروفة: {unknown}",
+    "exact": "يجب أن يحتوي {path} على الحقول التالية فقط: {properties}"
+  },
+  "array": {
+    "length": "يجب أن يحتوي {path} على {length} عناصر",
+    "min": "يجب أن يحتوي {path} على {min} عناصر على الأقل",
+    "max": "يجب ألا يزيد {path} عن {max} عناصر"
+  },
+  "tuple": {
+    "notType": "يجب أن يكون {path} من النوع المتوقع"
+  },
+  "methods": {
+    "phone": "يجب أن يكون {path} رقم هاتف صحيحاً",
+    "password": "يجب أن تتكون {path} من {min} أحرف على الأقل وتحتوي على حرف كبير وحرف صغير ورقم ورمز",
+    "passwordMatch": "يجب أن تطابق {path} كلمة المرور",
+    "otp": "يجب أن يتكون {path} من {length} أرقام",
+    "decimals": "يجب ألا يزيد {path} عن {decimals} منازل عشرية",
+    "future": "يجب أن يكون {path} في المستقبل",
+    "past": "يجب أن يكون {path} في الماضي",
+    "accepted": "يجب الموافقة على {path}",
+    "color": "يجب أن يكون {path} لوناً مثل #1A2B3C",
+    "media": "{path} غير صالح"
+  }
+}

@@ -1,0 +1,7 @@
+---
+description: Data fetching in this app (TanStack Query). Mirrors .claude/rules/data-fetching.md
+globs: **/services/**/*.ts, **/hooks/**/*.ts, **/api/**/*.ts, **/*.tsx, src/lib/queryKeys.ts, src/modules/*/*.keys.ts
+alwaysApply: false
+---
+
+Read and follow [data-fetching.md](mdc:.claude/rules/data-fetching.md). It is the single source for this rule; do not copy it here.

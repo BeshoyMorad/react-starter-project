@@ -1,0 +1,7 @@
+---
+description: React UI in this app. Mirrors .claude/rules/react-ui.md
+globs: **/*.tsx
+alwaysApply: false
+---
+
+Read and follow [react-ui.md](mdc:.claude/rules/react-ui.md). It is the single source for this rule; do not copy it here.

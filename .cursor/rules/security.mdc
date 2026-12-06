@@ -1,0 +1,7 @@
+---
+description: Security in this app. Mirrors .claude/rules/security.md
+globs: **/*.tsx, **/*.ts
+alwaysApply: false
+---
+
+Read and follow [security.md](mdc:.claude/rules/security.md). It is the single source for this rule; do not copy it here.
