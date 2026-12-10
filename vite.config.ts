@@ -2,6 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
+import { visualizer } from 'rollup-plugin-visualizer';
 import { generateLocaleTypes } from './scripts/generate-locale-types.ts';
 
 // Matches files inside one of the named packages. Anchored to the package folder: a bare `/react/`
@@ -62,6 +63,19 @@ const localeTypesPlugin = (): Plugin => ({
   },
 });
 
+/** `pnpm analyze` sets ANALYZE: the build then writes and opens a treemap of the bundle (stats.html). */
+const analyzePlugins = (): Plugin[] =>
+  process.env.ANALYZE
+    ? [
+        visualizer({
+          filename: 'stats.html',
+          gzipSize: true,
+          brotliSize: true,
+          open: true,
+        }) as Plugin,
+      ]
+    : [];
+
 export default defineConfig(() => {
   return {
     build: {
@@ -83,7 +97,7 @@ export default defineConfig(() => {
       },
     },
 
-    plugins: [localeTypesPlugin(), react(), tailwindcss()],
+    plugins: [localeTypesPlugin(), react(), tailwindcss(), ...analyzePlugins()],
 
     resolve: {
       alias: {
