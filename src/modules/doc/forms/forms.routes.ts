@@ -23,6 +23,12 @@ export const formsRoutes = docSection({
       load: () => import('./number-field/NumberFieldDoc'),
     },
     { path: 'switch', title: 'Switch', load: () => import('./switch-field/SwitchFieldDoc') },
+    { path: 'slider', title: 'Slider', load: () => import('./slider-field/SliderFieldDoc') },
+    {
+      path: 'emoji-picker',
+      title: 'Emoji Picker',
+      load: () => import('./emoji-field/EmojiPickerFieldDoc'),
+    },
     {
       path: 'checkbox',
       title: 'Checkbox',

@@ -98,7 +98,7 @@ export function TagsInput({
             data-slot="tags-input-item"
             data-state={isActive ? 'active' : 'inactive'}
             className={cn(
-              'bg-bg-default border-border-default text-text-default data-[state=active]:ring-border-primary flex h-7 items-center gap-1 rounded-sm border ps-2 pe-1 text-xs transition-all data-[state=active]:ring-2',
+              'bg-bg-default border-border-default text-text-default data-[state=active]:ring-border-primary flex h-7 items-center gap-1 rounded-sm border px-1 text-xs transition-all data-[state=active]:ring-2',
               tagClass
             )}
           >

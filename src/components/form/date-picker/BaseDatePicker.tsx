@@ -45,7 +45,7 @@ export function BaseDatePicker({
           aria-describedby={ariaDescribedBy}
           disabled={disabled}
           testId={testId}
-          variant="ghost"
+          kind="ghost"
           className={cn(
             inputVariants(),
             'aria-invalid:focus:ring-danger-300 inline-flex h-10 w-full justify-start px-2 py-2 text-sm hover:bg-transparent',

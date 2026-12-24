@@ -75,7 +75,7 @@ export function Dialog({
               <DialogClose asChild>
                 <Button
                   testId="dialog-close-button"
-                  variant="ghost"
+                  kind="ghost"
                   size="icon"
                   aria-label={closeLabel}
                 >

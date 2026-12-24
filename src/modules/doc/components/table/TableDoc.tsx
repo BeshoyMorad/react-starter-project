@@ -16,6 +16,7 @@ import {
   TABLE_PROPS,
   allUsers,
 } from './table.doc';
+import { TableColumnHelpers } from './TableColumnHelpers';
 import { useTableCursorPagination, useTablePagination } from './useStaticPagination';
 
 interface DocRow {
@@ -116,6 +117,8 @@ export default function TableDoc() {
           }
         />
       </Section>
+
+      <TableColumnHelpers />
 
       <Section title={t('table.pagination.title')} description={t('table.pagination.description')}>
         <ExampleCard

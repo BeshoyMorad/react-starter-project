@@ -94,7 +94,7 @@ export function TablePagination({
         <div className="flex items-center gap-2">
           <Button
             testId={TEST_IDS.table.pagination.previous}
-            variant="ghost"
+            kind="ghost"
             size="sm"
             disabled={!pagination.hasPrev}
             onClick={onPrev}
@@ -105,7 +105,7 @@ export function TablePagination({
 
           <Button
             testId={TEST_IDS.table.pagination.next}
-            variant="ghost"
+            kind="ghost"
             size="sm"
             disabled={!pagination.hasNext}
             onClick={onNext}
@@ -122,7 +122,7 @@ export function TablePagination({
           <DropdownMenuTrigger asChild>
             <Button
               testId={TEST_IDS.table.pagination.limit}
-              variant="ghost"
+              kind="ghost"
               size="sm"
               className="flex items-center gap-1"
             >

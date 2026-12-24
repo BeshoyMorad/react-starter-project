@@ -2,13 +2,17 @@ export * from './icon';
 export * from './image';
 export * from './infinite-scroll';
 export * from './confirm-dialog';
+export * from './confirm-switch';
+export * from './image-viewer';
 export * from './form-dialog';
 export {
   Table,
   InfiniteScrollTable,
+  columns,
   type TableProps,
   type InfiniteScrollTableProps,
 } from './data-table';
+export type * from './data-table/columnsUtil.types';
 export * from './tooltip';
 
 // Custom Components

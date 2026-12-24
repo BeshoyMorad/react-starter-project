@@ -1,9 +1,8 @@
 import { useMemo } from 'react';
-import { useObjectUrls, validateFile } from '@/components/form/shared';
+import { intakeFiles, useObjectUrls } from '@/components/form/shared';
 import { isImageMimeType } from '@/components/form/shared/fileTypes';
 import type { MediaValue } from '@/types/media';
 import { error } from '@/utils/toast';
-import { fillLabel } from '@/utils/labels';
 import type { FileUploadLabels } from './labels';
 
 interface FileListOptions {
@@ -41,34 +40,24 @@ export function useFileList({
   const processFiles = (selected: File[]) => {
     if (disabled || !selected.length) return;
 
-    const remainingSlots = maxFiles ? maxFiles - visibleFiles.length : selected.length;
-    if (remainingSlots <= 0) {
-      error(fillLabel(text.maxFiles, { max: maxFiles ?? 0 }));
-      return;
-    }
+    const { accepted, errors } = intakeFiles(selected, {
+      maxSizeMb,
+      allowedTypes,
+      messages: text,
+      existing: visibleFiles.length,
+      maxFiles,
+    });
+    errors.forEach((message) => error(message));
 
-    const toProcess = selected.slice(0, remainingSlots);
-    if (selected.length > toProcess.length) {
-      error(fillLabel(text.remainingSlots, { count: remainingSlots }));
-    }
-
-    const added: MediaValue[] = [];
-    for (const file of toProcess) {
-      const validationError = validateFile(file, { maxSizeMb, allowedTypes, messages: text });
-      if (validationError) {
-        error(validationError);
-        continue;
-      }
-      added.push({
-        file,
-        tempUrl: isImageMimeType(file.type) ? objectUrls.create(file) : '',
-        mediaId: null,
-        initialUrl: null,
-        isChanged: true,
-        wasRemoved: false,
-        fileName: file.name,
-      });
-    }
+    const added: MediaValue[] = accepted.map((file) => ({
+      file,
+      tempUrl: isImageMimeType(file.type) ? objectUrls.create(file) : '',
+      mediaId: null,
+      initialUrl: null,
+      isChanged: true,
+      wasRemoved: false,
+      fileName: file.name,
+    }));
 
     if (added.length) onValueChange([...files, ...added]);
   };

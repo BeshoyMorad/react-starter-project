@@ -56,7 +56,7 @@ export default function AppLayout() {
 
           <Button
             testId="theme-toggle"
-            variant="ghost"
+            kind="ghost"
             size="icon"
             className="shrink-0"
             aria-label="Toggle dark mode"

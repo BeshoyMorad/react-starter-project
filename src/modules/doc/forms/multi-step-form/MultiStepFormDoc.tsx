@@ -84,9 +84,9 @@ export default function MultiStepFormDoc() {
                   {JSON.stringify(submitted, null, 2)}
                 </pre>
                 <Button
+                  kind="outline"
                   testId="multi-step-reset"
                   variant="success"
-                  outline
                   onClick={() => {
                     setSubmitted(null);
                     setRun((count) => count + 1);

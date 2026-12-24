@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { MediaValue } from '@/types/media';
+import type { DropzoneState } from '@/components/form/shared';
 import type { FileUploadLabels } from './labels';
 import type {
   BaseFormFieldProps,
@@ -14,6 +15,7 @@ export interface FileUploadRenderState {
   disabled: boolean;
   isAtMax: boolean;
   isDragging: boolean;
+  dropState: DropzoneState;
   displayHint: string;
   triggerFileInput: () => void;
   processFiles: (files: File[]) => void;

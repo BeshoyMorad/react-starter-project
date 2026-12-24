@@ -107,6 +107,21 @@ const cases: Record<string, FieldCase> = {
     shown: states('switch'),
     shownPushed: ['checked'],
   },
+  Slider: {
+    field: Field.Slider as never,
+    props: { label: 'Volume' },
+    schema: yup.number().required(),
+    empty: 0,
+    act: async () => {
+      const thumb = screen.getByRole('slider');
+      thumb.focus();
+      fireEvent.keyDown(thumb, { key: 'ArrowRight' });
+    },
+    typed: 1,
+    pushed: 40,
+    shown: () => screen.getByRole('slider').getAttribute('aria-valuenow'),
+    shownPushed: '40',
+  },
   CheckboxGroup: {
     field: Field.CheckboxGroup as never,
     props: { options },

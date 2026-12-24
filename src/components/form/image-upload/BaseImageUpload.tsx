@@ -1,5 +1,5 @@
 import { useState, type MouseEvent } from 'react';
-import { allowedTypesLabel } from '@/components/form/shared';
+import { allowedTypesLabel, DropOverlay, useDropzone } from '@/components/form/shared';
 import { DEFAULT_ALLOWED_IMAGE_TYPES } from '@/components/form/shared/fileTypes';
 import { cn } from '@/utils';
 import { fillLabel, mergeLabels } from '@/utils/labels';
@@ -39,7 +39,6 @@ export function BaseImageUpload({
 }: BaseImageUploadProps) {
   const text = mergeLabels(defaultImageUploadLabels, labels);
   const [input, setInput] = useState<HTMLInputElement | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const image = useImageMedia({
     value,
     onValueChange,
@@ -48,6 +47,13 @@ export function BaseImageUpload({
     maxSizeMb,
     crop,
     messages: text,
+  });
+
+  const dropzone = useDropzone({
+    disabled,
+    allowedTypes,
+    maxPerDrop: 1,
+    onDrop: ([file]) => file && image.processFile(file),
   });
 
   const hint = allowedTypesLabel(allowedTypes, text);
@@ -75,21 +81,18 @@ export function BaseImageUpload({
 
   return (
     <div
-      className={cn('w-fit', className)}
+      className={cn('relative w-fit', className)}
       data-test-id={testId}
-      onDragOver={(event) => {
-        if (disabled) return;
-        event.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setIsDragging(false);
-        const file = event.dataTransfer.files[0];
-        if (file) image.processFile(file);
-      }}
+      data-drop-state={dropzone.state}
+      {...dropzone.bindings}
     >
+      <DropOverlay
+        state={dropzone.state}
+        dropHere={text.dropHere}
+        dropRejected={text.dropRejected}
+        compact={sizePreset === 'avatar' || sizePreset === 'smallLogo'}
+        roundedClass={sizePreset === 'avatar' ? 'rounded-full' : 'rounded-lg'}
+      />
       <input
         ref={setInput}
         id={id}
@@ -114,7 +117,8 @@ export function BaseImageUpload({
           displayHint,
           disabled,
           media: image.media,
-          isDragging,
+          isDragging: dropzone.isDragging,
+          dropState: dropzone.state,
           triggerFileInput,
           processFile: image.processFile,
           clearMedia,

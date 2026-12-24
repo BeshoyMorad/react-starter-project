@@ -69,11 +69,11 @@ export function Calendar({
         month: 'flex flex-col gap-4',
         nav: 'absolute inset-x-0 top-0 flex items-center justify-between gap-1',
         button_previous: cn(
-          buttonVariants({ variant: 'ghost', outline: true }),
+          buttonVariants({ kind: 'outline' }),
           'size-7 bg-transparent p-0 opacity-50 hover:opacity-100'
         ),
         button_next: cn(
-          buttonVariants({ variant: 'ghost', outline: true }),
+          buttonVariants({ kind: 'outline' }),
           'size-7 bg-transparent p-0 opacity-50 hover:opacity-100'
         ),
         month_caption: 'relative flex h-7 w-full items-center justify-center px-8',
@@ -117,7 +117,7 @@ function CalendarDayButton({ day: _day, modifiers, className, ...props }: DayBut
       data-disabled={modifiers.disabled || undefined}
       data-outside-view={modifiers.outside || undefined}
       className={cn(
-        buttonVariants({ variant: 'ghost' }),
+        buttonVariants({ kind: 'ghost' }),
         'size-8 cursor-default p-0 font-normal aria-selected:opacity-100',
         '[&[data-today]:not([data-selected])]:bg-bg-primary-default-invert [&[data-today]:not([data-selected])]:text-text-primary',
         // Selected

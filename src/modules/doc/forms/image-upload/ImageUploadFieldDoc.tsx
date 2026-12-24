@@ -79,6 +79,36 @@ const CONTENT: ExamplesPageContent = {
       code: `<Field.ImageUpload testId="avatar" sizePreset="avatar" disabled />`,
     },
     {
+      key: 'dropzone',
+      title: 'Drop files',
+      description:
+        'Image and file uploaders take dropped files. The drag state is shown on every layout, and a dropped file goes through the same checks (type, size, count) and the same cropper as a picked one.',
+      howToUse:
+        'Nothing to turn on. Drag a file over the examples: the overlay is blue for a file the field takes and red for one it will not (wrong type, or the field is full).',
+      code: `<Field.ImageUpload {...avatar} sizePreset="avatar" testId="avatar" />
+<Field.ImageUpload {...banner} testId="banner" />
+<Field.FileUpload {...files} allowedTypes={['application/pdf']} maxFiles={3} testId="files" />`,
+    },
+    {
+      key: 'dropzoneCustom',
+      title: 'Custom layout',
+      description: 'The drag logic is one hook and one pure function, shared by both uploaders.',
+      howToUse:
+        'A custom layout (children as a function) also gets dropState: idle, active or reject.',
+      code: `import { useDropzone, intakeFiles, DropOverlay } from '@/components/form/shared';
+
+const dropzone = useDropzone({
+  disabled,
+  allowedTypes: ['image/png'],
+  onDrop: (files) => {
+    const { accepted, errors } = intakeFiles(files, { maxSizeMb: 5, allowedTypes: ['image/png'] });
+    errors.forEach((message) => error(message));
+    // use accepted...
+  },
+});
+// <div {...dropzone.bindings} data-drop-state={dropzone.state}> ... </div>`,
+    },
+    {
       key: 'controlled',
       title: 'Controlled value',
       description: 'Bind the uploaded image value to component state.',
@@ -94,6 +124,9 @@ const CONTENT: ExamplesPageContent = {
 export default function ImageUploadFieldDoc() {
   const [media, setMedia] = useState<MediaValue | null>(null);
   const field = { value: media, onValueChange: setMedia };
+  const [dropAvatar, setDropAvatar] = useState<MediaValue | null>(null);
+  const [dropBanner, setDropBanner] = useState<MediaValue | null>(null);
+  const [dropFiles, setDropFiles] = useState<MediaValue[]>([]);
 
   return (
     <ExamplesPage
@@ -138,6 +171,28 @@ export default function ImageUploadFieldDoc() {
         ),
         disabled: (
           <Field.ImageUpload testId="direct-disabled-upload" sizePreset="avatar" disabled />
+        ),
+        dropzone: (
+          <div className="flex w-full flex-col items-start gap-6">
+            <Field.ImageUpload
+              testId="doc-drop-avatar"
+              sizePreset="avatar"
+              value={dropAvatar}
+              onValueChange={setDropAvatar}
+            />
+            <Field.ImageUpload
+              testId="doc-drop-banner"
+              value={dropBanner}
+              onValueChange={setDropBanner}
+            />
+            <Field.FileUpload
+              testId="doc-drop-files"
+              value={dropFiles}
+              onValueChange={setDropFiles}
+              allowedTypes={['application/pdf']}
+              maxFiles={3}
+            />
+          </div>
         ),
         controlled: (
           <div className="w-full space-y-4">

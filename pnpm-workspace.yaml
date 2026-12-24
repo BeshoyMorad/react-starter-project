@@ -1,3 +1,8 @@
 allowBuilds:
   msw: true
   esbuild: true
+
+# Security fixes for dev-only transitive dependencies (@iconify/tailwind4 > svgo) with no upstream release yet.
+overrides:
+  domutils: ^4.1.0
+  css-what: ^8.1.0

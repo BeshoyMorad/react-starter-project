@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { useObjectUrls, validateFile } from '@/components/form/shared';
+import { intakeFiles, useObjectUrls } from '@/components/form/shared';
 import { isImageMimeType } from '@/components/form/shared/fileTypes';
 import type { MediaValue } from '@/types/media';
 import { createMediaValue } from '@/utils/media';
@@ -60,9 +60,9 @@ export function useImageMedia({
 
   const processFile = (file: File) => {
     if (disabled) return;
-    const validationError = validateFile(file, { maxSizeMb, allowedTypes, messages });
-    if (validationError) {
-      error(validationError);
+    const { accepted, errors } = intakeFiles([file], { maxSizeMb, allowedTypes, messages });
+    if (!accepted.length) {
+      errors.forEach((message) => error(message));
       return;
     }
 

@@ -82,7 +82,7 @@ export function TextAreaWithMedia({
                   icon="hugeicons--attachment"
                   size="icon-sm"
                   iconSize="lg"
-                  variant="ghost"
+                  kind="ghost"
                   aria-label={text.attach}
                   disabled={disabled || isAtMax}
                   onClick={() => inputRef.current?.click()}
@@ -151,7 +151,7 @@ export function TextAreaWithMedia({
                 <Button
                   size="icon-sm"
                   iconSize="sm"
-                  variant="ghost"
+                  kind="ghost"
                   className="text-text-danger ms-1 size-4 self-start"
                   icon="hugeicons--cancel-01"
                   testId={`${testId}-remove-${index}`}

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { allowedTypesLabel } from '@/components/form/shared';
+import { allowedTypesLabel, DropOverlay, useDropzone } from '@/components/form/shared';
 import { DEFAULT_ALLOWED_FILE_TYPES } from '@/components/form/shared/fileTypes';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/utils';
@@ -30,7 +30,6 @@ export function BaseFileUpload({
 }: BaseFileUploadProps) {
   const text = mergeLabels(defaultFileUploadLabels, labels);
   const [input, setInput] = useState<HTMLInputElement | null>(null);
-  const [isDragging, setIsDragging] = useState(false);
   const { visibleFiles, isAtMax, processFiles, removeFile } = useFileList({
     value,
     onValueChange,
@@ -41,6 +40,10 @@ export function BaseFileUpload({
     text,
   });
 
+  const dropzone = useDropzone({ disabled, allowedTypes, onDrop: processFiles });
+  // A full field still takes the drop (to explain why it did not), but shows it as rejected.
+  const dropState = isAtMax && dropzone.state === 'active' ? 'reject' : dropzone.state;
+
   const hint = allowedTypesLabel(allowedTypes, text);
   const displayHint = hint && `${hint} ${fillLabel(text.maxSizePerFile, { max: maxSizeMb })}`;
   const triggerFileInput = () => {
@@ -49,20 +52,12 @@ export function BaseFileUpload({
 
   return (
     <div
-      className={cn('w-full', className)}
+      className={cn('relative w-full', className)}
       data-test-id={testId}
-      onDragOver={(event) => {
-        if (disabled) return;
-        event.preventDefault();
-        setIsDragging(true);
-      }}
-      onDragLeave={() => setIsDragging(false)}
-      onDrop={(event) => {
-        event.preventDefault();
-        setIsDragging(false);
-        if (!disabled) processFiles(Array.from(event.dataTransfer.files));
-      }}
+      data-drop-state={dropState}
+      {...dropzone.bindings}
     >
+      <DropOverlay state={dropState} dropHere={text.dropHere} dropRejected={text.dropRejected} />
       <input
         ref={setInput}
         id={id}
@@ -85,7 +80,8 @@ export function BaseFileUpload({
           files: visibleFiles,
           disabled,
           isAtMax,
-          isDragging,
+          isDragging: dropzone.isDragging,
+          dropState,
           displayHint,
           triggerFileInput,
           processFiles,
@@ -95,7 +91,7 @@ export function BaseFileUpload({
         <div className="flex flex-col items-start gap-3">
           <Button
             type="button"
-            variant="ghost"
+            kind="ghost"
             disabled={disabled || isAtMax}
             icon="hugeicons--upload-01"
             iconSize="sm"

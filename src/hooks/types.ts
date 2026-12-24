@@ -1,3 +1,4 @@
+import type { QueryStateConfig } from '@/lib/queryState';
 import type { QueryKey, UseInfiniteQueryResult, UseQueryResult } from '@tanstack/react-query';
 import type {
   DataTableState,
@@ -18,6 +19,8 @@ export interface TableSort {
 }
 
 export interface TableStateOptions<TFilters extends object = object> {
+  /** Save page, limit, search, sort, filters and the selected filter options in the URL. */
+  urlState?: boolean | QueryStateConfig;
   /** Extra params sent with every request; they win over the built-in ones. */
   query?: TFilters;
   limit?: number;
@@ -38,6 +41,16 @@ export interface TableStateReturn<TFilters extends object = object> {
   filters: TFilters;
   setFilters: (newFilters: Partial<TFilters>) => void;
   clearFilters: () => void;
+  /**
+   * The option objects behind filter values (`{ id, name, logo }` of a company picked in an
+   * infinite-scroll select), by filter name. They are saved in the URL with the filters, so a
+   * shared link can fill the select without finding the option in a page of results.
+   */
+  selections: Record<string, unknown>;
+  /** Stores (or with `undefined`, an empty list, removes) the options behind one filter. */
+  setSelection: (key: string, option: unknown) => void;
+  /** What to pass a select as `initialOptions` for one filter. */
+  selectionOf: <TOption = Record<string, unknown>>(key: string) => TOption | TOption[] | undefined;
   hasSearch: boolean;
   hasFilters: boolean;
   hasActiveFilters: boolean;

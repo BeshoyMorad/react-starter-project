@@ -9,6 +9,7 @@ import {
   InfiniteScrollTable,
 } from '@/components';
 import { ExampleCard } from '@/components/card';
+import { URL_STATE_BASIC_CODE, URL_STATE_SELECTION_CODE } from '@/modules/doc/hooks/urlStateCode';
 import { useDataInfiniteScroll, type TableParams } from '@/hooks';
 import { DocHeader } from '@/modules/doc/shared/DocHeader';
 import type { MockUser, UserFilters } from './data';
@@ -308,6 +309,31 @@ export default function UseInfiniteScrollDoc() {
         code={PROPS_CODE}
         header="Types"
       />
+
+      <section className="space-y-4">
+        <div className="space-y-2">
+          <h2 className="text-text-primary text-xl font-semibold">
+            Share the list in a link (urlState)
+          </h2>
+          <p className="text-text-secondary text-sm">
+            The same option as useDataTable, without the page: search, sort, filters and the chosen
+            records of filters are kept in the URL. Opening the link starts the list from the top
+            with those filters.
+          </p>
+        </div>
+        <ExampleCard
+          title="Turn it on"
+          description="A list has no page, so the page is never written."
+          code={URL_STATE_BASIC_CODE.replace('useDataTable', 'useDataInfiniteScroll')}
+          header="TSX"
+        />
+        <ExampleCard
+          title="Filters that pick a record"
+          description="setSelection and selectionOf work the same as in useDataTable."
+          code={URL_STATE_SELECTION_CODE.replace('useDataTable', 'useDataInfiniteScroll')}
+          header="TSX"
+        />
+      </section>
     </div>
   );
 }

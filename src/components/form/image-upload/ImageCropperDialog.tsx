@@ -56,9 +56,8 @@ export function ImageCropperDialog({
       footer={
         <div className="flex items-center justify-end gap-3">
           <Button
+            kind="outline"
             testId={TEST_IDS.imageCropperDialog.cancelButton}
-            variant="ghost"
-            outline
             className="min-w-28 rounded-lg"
             onClick={handleCancel}
           >

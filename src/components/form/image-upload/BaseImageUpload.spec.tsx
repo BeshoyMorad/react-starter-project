@@ -54,7 +54,7 @@ const mount = (props: Partial<BaseImageUploadProps> = {}) => {
 const fileInput = () => document.querySelector('input[type="file"]') as HTMLInputElement;
 const pick = (file: File) => fireEvent.change(fileInput(), { target: { files: [file] } });
 const drop = (file: File) =>
-  fireEvent.drop(screen.getByTestId('iu'), { dataTransfer: { files: [file] } });
+  fireEvent.drop(screen.getByTestId('iu'), { dataTransfer: { types: ['Files'], files: [file] } });
 
 beforeEach(() => {
   counter = 0;
@@ -157,5 +157,43 @@ describe('BaseImageUpload', () => {
       'src',
       'blob:test-1'
     );
+  });
+
+  describe('dropzone', () => {
+    const dt = (files: File[] = [], items: unknown[] = []) => ({
+      dataTransfer: { types: ['Files'], files, items, dropEffect: 'none' },
+    });
+    const zone = () => screen.getByTestId('iu');
+
+    it('shows the active state while dragging and clears it on leave', () => {
+      mount();
+      fireEvent.dragEnter(zone(), dt());
+      expect(zone().getAttribute('data-drop-state')).toBe('active');
+      expect(zone().querySelector('[data-slot="drop-overlay"]')).not.toBeNull();
+      fireEvent.dragLeave(zone(), dt());
+      expect(zone().getAttribute('data-drop-state')).toBe('idle');
+      expect(zone().querySelector('[data-slot="drop-overlay"]')).toBeNull();
+    });
+
+    it('shows reject for a type the field does not take', () => {
+      mount();
+      fireEvent.dragEnter(zone(), dt([], [{ kind: 'file', type: 'application/pdf' }]));
+      expect(zone().getAttribute('data-drop-state')).toBe('reject');
+    });
+
+    it('ignores drag and drop when disabled', () => {
+      const emitted = mount({ disabled: true });
+      fireEvent.dragEnter(zone(), dt());
+      expect(zone().getAttribute('data-drop-state')).toBe('idle');
+      fireEvent.drop(zone(), dt([png()]));
+      expect(emitted).toHaveLength(0);
+    });
+
+    it('reports a dropped file that is not allowed and keeps the value', () => {
+      const emitted = mount();
+      fireEvent.drop(zone(), dt([new File(['x'], 'a.pdf', { type: 'application/pdf' })]));
+      expect(emitted).toHaveLength(0);
+      expect(messages).toHaveLength(1);
+    });
   });
 });
