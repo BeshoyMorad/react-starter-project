@@ -7,6 +7,16 @@ export const componentsRoutes = docSection({
   overview: () => import('./pages/ComponentsOverview'),
   pages: [
     { path: 'accordion', title: 'Accordion', load: () => import('./accordion/AccordionDoc') },
+    {
+      path: 'image-viewer',
+      title: 'Image Viewer',
+      load: () => import('./image-viewer/ImageViewerDoc'),
+    },
+    {
+      path: 'confirm-switch',
+      title: 'Confirm Switch',
+      load: () => import('./confirm-switch/ConfirmSwitchDoc'),
+    },
     { path: 'avatar', title: 'Avatar', load: () => import('./avatar/AvatarDoc') },
     { path: 'button', title: 'Button', load: () => import('./button/ButtonDoc') },
     { path: 'toaster', title: 'Toaster', load: () => import('./toaster/ToasterDoc') },

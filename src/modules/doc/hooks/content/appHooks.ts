@@ -21,6 +21,10 @@ const OVERVIEW_ITEMS = [
   },
   { name: 'useDarkTheme', description: 'Theme choice with device fallback. See its page.' },
   { name: 'useDialog', description: 'Open / close boolean for dialogs.' },
+  {
+    name: 'useApiErrorState',
+    description: 'One handler for a failed request: alert message, toast or form field errors.',
+  },
   { name: 'useNetwork', description: 'Connection state with onOffline and onOnline callbacks.' },
   { name: 'useVirtualScroll', description: 'Render only the visible rows of a very long list.' },
   {
@@ -74,6 +78,27 @@ import { tryAgain } from '@/router/offline';
 // useNetwork itself only keeps isOnline and calls your callbacks, while the component is mounted.
 // The no-internet page flow lives in src/router/offline.ts, which is yours to edit or delete.
 // The router also checks navigator.onLine before every navigation (router/guards/offlineGuard.ts).`;
+
+const API_ERROR_CODE = `import { useApiErrorState } from '@/hooks';
+
+const form = useForm({ resolver: yupResolver(schema) });
+const { errorMessage, handleApiError, clearError } = useApiErrorState({
+  form,                            // react-hook-form (or setErrors for another library)
+  fallbackField: 'email',          // a message with no field ("Wrong password") goes here
+});
+
+const onSubmit = form.handleSubmit((values) => mutate(values, { onError: handleApiError }));
+// {errorMessage && <Alert>{errorMessage}</Alert>}
+
+// 1. a cancelled request is ignored
+// 2. backend field errors the form shows -> on those fields (and the first one is focused)
+// 3. anything else is a message: display 'alert' (errorMessage), 'toast', or 'field' (fallbackField)
+handleApiError(err, { display: 'toast' });          // per call
+handleApiError(err, 'Could not save the user');     // a string is the fallback message
+
+// Options: fields | schema (which fields the form shows), statusMessages ({ 403: '...' }),
+// fallbackMessage, focus, onFieldErrors, onMessage, ignoreCancelled.
+// Also returns fieldErrors, status, hasError. Pure version for other uses: resolveApiError(err).`;
 
 const VIRTUAL_CODE = `const [container, setContainer] = useState<HTMLDivElement | null>(null);   // the element, held in state
 
@@ -153,6 +178,13 @@ const SECTIONS: readonly DocSection[] = [
     description: 'A router helper, not a hook.',
     code: REDIRECT_CODE,
     header: 'router/redirect.ts',
+  },
+  {
+    title: 'useApiErrorState',
+    description:
+      'One place to handle a backend error: field errors on the form, a message in an alert, or a toast.',
+    code: API_ERROR_CODE,
+    header: 'useApiErrorState',
   },
   {
     title: 'useNetwork',

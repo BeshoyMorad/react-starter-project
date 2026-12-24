@@ -25,7 +25,7 @@ export function ChartLegend({
   // Unovis draws the items itself; give them the ghost-button look once they are in the page.
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const classes = buttonVariants({ variant: 'ghost', size: 'sm' }).split(' ');
+      const classes = buttonVariants({ kind: 'ghost', size: 'sm' }).split(' ');
       ref.current
         ?.querySelectorAll(`.${BulletLegend.selectors.item}`)
         .forEach((el) => el.classList.add(...classes, '!inline-flex', '!me-2'));

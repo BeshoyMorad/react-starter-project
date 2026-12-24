@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { readQueryState, resolveQueryState } from '@/lib/queryState';
 import { resolveTableContract, type TableParams, type TableQueryState } from '@/lib/table';
 import type { TableSort, TableStateOptions, TableStateReturn } from './types';
+import { useTableUrlSync } from './useTableUrlSync';
 
 const hasValue = (val: unknown) => {
   if (val === undefined || val === null || val === '') return false;
@@ -24,14 +26,51 @@ export function useTableState<TFilters extends object>(
   } = options;
   const contract = resolveTableContract(options.contract);
 
-  const [search, setSearch] = useState(initialSearch);
-  const [debouncedSearch, setDebouncedSearch] = useState(initialSearch);
-  const [filters, setFiltersState] = useState<TFilters>(() => ({ ...initialFilters }) as TFilters);
-  const [itemsPerPage, setItemsPerPageState] = useState(limit);
-  const [sorting, setSorting] = useState<TableSort>(initialSort);
+  // What a shared link says beats the initial options. Read once, when the table is created.
+  const [url] = useState(() => resolveQueryState(options.urlState));
+  const [saved] = useState(() => readQueryState(url));
+
+  const [search, setSearch] = useState(saved.search ?? initialSearch);
+  const [debouncedSearch, setDebouncedSearch] = useState(saved.search ?? initialSearch);
+  const [filters, setFiltersState] = useState<TFilters>(
+    () => ({ ...initialFilters, ...saved.filters }) as TFilters
+  );
+  const [storedSelections, setSelections] = useState<Record<string, unknown>>(() => ({
+    ...saved.selections,
+  }));
+  const [itemsPerPage, setItemsPerPageState] = useState(saved.limit ?? limit);
+  const [sorting, setSorting] = useState<TableSort>({
+    sortKey: saved.sortKey ?? initialSort.sortKey,
+    order: saved.order ?? initialSort.order,
+  });
   // Pagination states
-  const [page, setPage] = useState(1);
-  const [cursor, setCursor] = useState<string | null>(null);
+  const [page, setPage] = useState(
+    paginationType === 'offset' && url?.page ? (saved.page ?? 1) : 1
+  );
+  const [cursor, setCursor] = useState<string | null>(
+    paginationType === 'cursor' && url?.page ? (saved.cursor ?? null) : null
+  );
+
+  const setSelection = useCallback((key: string, option: unknown) => {
+    const empty =
+      option === undefined || option === null || (Array.isArray(option) && !option.length);
+    setSelections((current) => {
+      if (empty) {
+        if (!(key in current)) return current;
+        return Object.fromEntries(Object.entries(current).filter(([name]) => name !== key));
+      }
+      return { ...current, [key]: option };
+    });
+  }, []);
+  const selectionOf = <TOption = Record<string, unknown>>(key: string) =>
+    selections[key] as TOption | TOption[] | undefined;
+
+  // A selection only makes sense while its filter has a value.
+  const selections = Object.fromEntries(
+    Object.entries(storedSelections).filter(([key]) =>
+      hasValue((filters as Record<string, unknown>)[key])
+    )
+  );
 
   // Search, filters, page size and sorting each start the list over from the first page.
   const resetPaging = () => {
@@ -55,11 +94,13 @@ export function useTableState<TFilters extends object>(
         ? ({} as TFilters)
         : ({ ...current, ...newFilters } as TFilters)
     );
+    if (Object.keys(newFilters).length === 0) setSelections({});
     resetPaging();
   };
 
   const clearFilters = () => {
     setFiltersState({} as TFilters);
+    setSelections({});
     resetPaging();
   };
 
@@ -73,6 +114,34 @@ export function useTableState<TFilters extends object>(
     setSorting({ sortKey: next.sortKey, order: next.order });
     resetPaging();
   };
+
+  useTableUrlSync(
+    url,
+    {
+      debouncedSearch,
+      itemsPerPage,
+      sortKey: sorting.sortKey,
+      order: sorting.order,
+      page,
+      cursor,
+      filters,
+      selections,
+    },
+    {
+      setSearch: (value) => {
+        setSearch(value);
+        setDebouncedSearch(value);
+      },
+      setItemsPerPage: setItemsPerPageState,
+      setSorting,
+      setPage,
+      setCursor,
+      setFilters: setFiltersState,
+      setSelections,
+    },
+    { limit, search: initialSearch, filters: initialFilters as TFilters, ...initialSort },
+    paginationType
+  );
 
   const snapshot = (): TableQueryState => ({
     search: debouncedSearch || undefined,
@@ -100,6 +169,9 @@ export function useTableState<TFilters extends object>(
     filters,
     setFilters,
     clearFilters,
+    selections,
+    setSelection,
+    selectionOf,
     hasSearch,
     hasFilters,
     hasActiveFilters: hasSearch || hasFilters,

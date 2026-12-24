@@ -6,14 +6,16 @@ import { Codeblock } from '@/components/codeblock';
 import { DocHeader } from '@/modules/doc/shared/DocHeader';
 import {
   BUTTON_IMPORT_CODE,
+  BUTTON_KINDS,
   BUTTON_VARIANTS,
   buttonCode,
+  type ButtonDocKind,
   type ButtonDocVariant,
 } from './button.doc';
 
 export default function ButtonDoc() {
   const { t } = useTranslation();
-  const [isOutline, setIsOutline] = useState(true);
+  const [kind, setKind] = useState<ButtonDocKind>('outline');
   const [selected, setSelected] = useState<ButtonDocVariant>('default');
   const selectedLabel = t(`button.variants.${selected}.name`);
 
@@ -58,21 +60,23 @@ export default function ButtonDoc() {
 
       <section className="space-y-4">
         <div>
-          <h2 className="text-text-primary text-xl font-semibold">{t('button.outline.title')}</h2>
-          <p className="text-text-secondary mt-1 text-sm">{t('button.outline.description')}</p>
+          <h2 className="text-text-primary text-xl font-semibold">{t('button.kinds.title')}</h2>
+          <p className="text-text-secondary mt-1 text-sm">{t('button.kinds.description')}</p>
         </div>
 
         <div className="border-border-base bg-surface-primary overflow-hidden rounded-xl border shadow-xs">
-          <div className="flex items-center justify-between px-6 py-4">
-            <div>
-              <h3 className="text-text-primary font-semibold">{t('button.outline.title')}</h3>
-              <p className="text-text-secondary mt-1 text-sm">
-                {t('button.outline.default.description')}
-              </p>
-            </div>
-            <Button testId="button-doc-outline-toggle" onClick={() => setIsOutline((on) => !on)}>
-              {isOutline ? t('button.outline.off') : t('button.outline.on')}
-            </Button>
+          <div className="flex flex-wrap items-center gap-2 px-6 py-4">
+            {BUTTON_KINDS.map((item) => (
+              <Button
+                key={item}
+                testId={`button-doc-kind-${item}`}
+                size="sm"
+                kind={kind === item ? 'fill' : 'outline'}
+                onClick={() => setKind(item)}
+              >
+                {t(`button.kinds.${item}.name`)}
+              </Button>
+            ))}
           </div>
 
           <div className="space-y-3 px-6">
@@ -83,9 +87,9 @@ export default function ButtonDoc() {
               {BUTTON_VARIANTS.map(({ variant }) => (
                 <Button
                   key={variant}
-                  testId={`button-doc-outline-${variant}`}
+                  testId={`button-doc-${kind}-${variant}`}
                   variant={variant}
-                  outline={isOutline}
+                  kind={kind}
                   onClick={() => setSelected(variant)}
                 >
                   {t(`button.variants.${variant}.name`)}
@@ -101,7 +105,7 @@ export default function ButtonDoc() {
               </h4>
               <p className="text-text-secondary mt-1 text-xs">{t('button.howToUse.description')}</p>
             </div>
-            <Codeblock code={buttonCode(selected, selectedLabel, isOutline)} header="TSX" />
+            <Codeblock code={buttonCode(selected, selectedLabel, kind)} header="TSX" />
           </div>
         </div>
       </section>

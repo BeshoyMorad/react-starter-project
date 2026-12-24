@@ -48,8 +48,8 @@ interface ComboboxBaseProps<Option> {
   loading?: boolean;
   invalid?: boolean;
   id?: string;
-  /** Called with the selected option (single mode), now and whenever it changes. */
-  onSelected?: (option: Option | undefined) => void;
+  /** Called with the selected option (the list of options when `multiple`), now and whenever it changes. */
+  onSelected?: (option: Option | Option[] | undefined) => void;
   /** Replaces the selected value's text (single mode). */
   renderValue?: (state: { value: unknown; label: string; selectedOption?: Option }) => ReactNode;
   /** Replaces each chip (multiple mode). */

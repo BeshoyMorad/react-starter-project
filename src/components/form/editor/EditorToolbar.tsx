@@ -66,8 +66,7 @@ export function EditorToolbar({ editor, disabled = false, testId, labels }: Edit
                   key={item.id}
                   trigger={
                     <Button
-                      variant={active ? 'default' : 'ghost'}
-                      outline={active}
+                      kind={active ? 'outline' : 'ghost'}
                       size="icon-sm"
                       aria-label={text[item.id]}
                       aria-pressed={item.isActive ? active : undefined}
@@ -96,8 +95,7 @@ export function EditorToolbar({ editor, disabled = false, testId, labels }: Edit
               <Tooltip
                 trigger={
                   <Button
-                    variant={linkActive ? 'default' : 'ghost'}
-                    outline={linkActive}
+                    kind={linkActive ? 'outline' : 'ghost'}
                     size="icon-sm"
                     aria-label={text.link}
                     disabled={disabled}
@@ -132,8 +130,8 @@ export function EditorToolbar({ editor, disabled = false, testId, labels }: Edit
               <div className="flex items-center justify-end gap-2">
                 {linkActive && (
                   <Button
+                    kind="outline"
                     variant="danger"
-                    outline
                     size="sm"
                     testId={`${testId}-link-remove-btn`}
                     className="h-7 px-2 text-xs"
@@ -159,7 +157,7 @@ export function EditorToolbar({ editor, disabled = false, testId, labels }: Edit
         <Tooltip
           trigger={
             <Button
-              variant="ghost"
+              kind="ghost"
               size="icon-sm"
               aria-label={text.clearFormatting}
               disabled={disabled}

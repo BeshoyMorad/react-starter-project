@@ -1,5 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react';
 import type { MediaValue } from '@/types/media';
+import type { DropzoneState } from '@/components/form/shared';
 import type {
   BaseFormFieldProps,
   FieldControlProps,
@@ -18,6 +19,7 @@ export interface ImageUploadRenderState {
   disabled: boolean;
   media: MediaValue;
   isDragging: boolean;
+  dropState: DropzoneState;
   triggerFileInput: () => void;
   processFile: (file: File) => void;
   clearMedia: (event?: MouseEvent) => void;

@@ -41,7 +41,7 @@ const makeFiles = (count: number) =>
 /** The file input is disabled at the limit, so the limit message is reached by dropping files. */
 const dropFiles = (testId: string, count: number) =>
   fireEvent.drop(screen.getAllByTestId(testId).at(-1)!, {
-    dataTransfer: { files: makeFiles(count) },
+    dataTransfer: { types: ['Files'], files: makeFiles(count) },
   });
 
 /** A file upload whose parent keeps the list, recording every change. */
@@ -104,7 +104,10 @@ describe('validation messages reach the toast', () => {
   it('BaseFileUpload uses the given invalidType label', () => {
     mountFiles({ labels: { invalidType: 'نوع غير مقبول {name}' } });
     fireEvent.drop(screen.getByTestId('fu'), {
-      dataTransfer: { files: [new File(['x'], 'a.bin', { type: 'application/x-unknown' })] },
+      dataTransfer: {
+        types: ['Files'],
+        files: [new File(['x'], 'a.bin', { type: 'application/x-unknown' })],
+      },
     });
     expect(messages).toEqual(['نوع غير مقبول a.bin']);
   });

@@ -64,7 +64,7 @@ export function ImageUploadHorizontal({
       <div className="flex flex-col items-start gap-1.5">
         <Button
           type="button"
-          variant="ghost"
+          kind="ghost"
           disabled={disabled}
           icon="hugeicons--upload-01"
           iconSize="sm"

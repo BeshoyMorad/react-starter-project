@@ -8,7 +8,8 @@ export interface ButtonProps extends ComponentProps<'button'> {
   testId: string;
   variant?: ButtonVariants['variant'];
   size?: ButtonVariants['size'];
-  outline?: boolean;
+  /** The shape: fill, outline, ghost or link. `variant` is the colour. */
+  kind?: ButtonVariants['kind'];
   loading?: boolean;
   /** Render the child element (a link, say) with the button's look instead of a `<button>`. */
   asChild?: boolean;
@@ -24,7 +25,7 @@ export function Button({
   testId,
   variant = 'default',
   size = 'default',
-  outline = false,
+  kind = 'fill',
   disabled = false,
   loading = false,
   asChild = false,
@@ -39,11 +40,12 @@ export function Button({
   ...rest
 }: ButtonProps) {
   const testIdPrefix = testId || 'button';
-  const classes = cn(buttonVariants({ variant, size, iconPosition, outline }), className);
+  const classes = cn(buttonVariants({ variant, kind, size, iconPosition }), className);
   const shared = {
     'data-slot': 'button',
     'data-test-id': testId || undefined,
     'data-variant': variant ?? undefined,
+    'data-kind': kind ?? undefined,
     'data-size': size ?? undefined,
     'aria-busy': loading ? ('true' as const) : undefined,
     className: classes,

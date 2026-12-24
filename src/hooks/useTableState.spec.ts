@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { createContract } from '@/lib/table';
+import { decodeQueryState, encodeQueryState } from '@/lib/queryState';
 import { useTableState } from './useTableState';
 import type { TableStateOptions } from './types';
 
@@ -281,6 +282,184 @@ describe('useTableState', () => {
       expect(setup({ initialSearch: 'a' })().hasActiveFilters).toBe(true);
       expect(setup({ initialFilters: { a: 1 } })().hasActiveFilters).toBe(true);
       expect(setup()().hasActiveFilters).toBe(false);
+    });
+  });
+
+  describe('urlState', () => {
+    const memoryAdapter = (initial = '') => {
+      let search = initial;
+      const listeners = new Set<() => void>();
+      return {
+        read: () => search,
+        write: vi.fn((next: string) => {
+          search = next;
+        }),
+        subscribe: (cb: () => void) => {
+          listeners.add(cb);
+          return () => {
+            listeners.delete(cb);
+          };
+        },
+        change: (next: string) => {
+          search = next;
+          listeners.forEach((cb) => cb());
+        },
+      };
+    };
+    const company = { id: 42, name: 'Acme', logo: 'https://cdn.test/acme.png' };
+
+    it('does nothing to the URL unless it is asked to', () => {
+      const state = setup();
+      act(() => state().setPage(3));
+      expect(state().page).toBe(3);
+    });
+
+    it('starts from what a shared link says, over the initial options', () => {
+      const adapter = memoryAdapter(
+        encodeQueryState({
+          page: 4,
+          limit: 50,
+          search: 'ana',
+          sortKey: 'name',
+          order: 'DESC',
+          filters: { company: 42 },
+          selections: { company },
+        })
+      );
+      const state = setup({
+        urlState: { adapter },
+        limit: 10,
+        initialSearch: 'zed',
+        initialFilters: { status: 'active' },
+      });
+
+      expect(state().page).toBe(4);
+      expect(state().itemsPerPage).toBe(50);
+      expect(state().search).toBe('ana');
+      expect(state().sortKey).toBe('name');
+      expect(state().order).toBe('DESC');
+      expect(state().filters).toEqual({ status: 'active', company: 42 });
+      expect(state().selectionOf('company')).toEqual(company);
+      expect(state().baseParams).toMatchObject({ page: 4, limit: 50, search: 'ana' });
+    });
+
+    it('writes page, limit, sort and filters, and leaves the default state out', () => {
+      const adapter = memoryAdapter('tab=billing');
+      const state = setup({ urlState: { adapter } });
+
+      act(() => state().setPage(2));
+      expect(adapter.read()).toBe('tab=billing&page=2');
+
+      act(() => {
+        state().setItemsPerPage(20);
+        state().sort({ sortKey: 'name', order: 'ASC' });
+      });
+      const params = new URLSearchParams(adapter.read());
+      expect(params.get('tab')).toBe('billing');
+      expect(params.get('limit')).toBe('20');
+      expect(params.get('sortKey')).toBe('name');
+      expect(params.get('page')).toBeNull();
+    });
+
+    it('waits for the search debounce before writing it', () => {
+      const adapter = memoryAdapter();
+      const state = setup({ urlState: { adapter }, searchDebounce: 300 });
+
+      act(() => state().setSearch('ana'));
+      expect(adapter.read()).toBe('');
+      act(() => {
+        vi.advanceTimersByTime(300);
+      });
+      expect(new URLSearchParams(adapter.read()).get('search')).toBe('ana');
+    });
+
+    it('saves the selected option with its filter and restores it from the link', () => {
+      const adapter = memoryAdapter();
+      const state = setup({ urlState: { adapter } });
+
+      act(() => {
+        state().setFilters({ company: 42 });
+        state().setSelection('company', company);
+      });
+
+      const link = adapter.read();
+      expect(decodeQueryState(link)).toMatchObject({
+        filters: { company: 42 },
+        selections: { company },
+      });
+
+      const opened = setup({ urlState: { adapter: memoryAdapter(link) } });
+      expect(opened().filters).toEqual({ company: 42 });
+      expect(opened().selectionOf('company')).toEqual(company);
+    });
+
+    it('drops a selection when its filter is cleared, and all of them with clearFilters', () => {
+      const adapter = memoryAdapter();
+      const state = setup({ urlState: { adapter } });
+      act(() => {
+        state().setFilters({ company: 42, owner: 7 });
+        state().setSelection('company', company);
+        state().setSelection('owner', [{ id: 7, name: 'Ana' }]);
+      });
+
+      act(() => state().setFilters({ company: undefined }));
+      expect(state().selections).toEqual({ owner: [{ id: 7, name: 'Ana' }] });
+
+      act(() => state().clearFilters());
+      expect(state().selections).toEqual({});
+      expect(adapter.read()).toBe('');
+    });
+
+    it('removes a selection set to undefined or an empty list', () => {
+      const state = setup();
+      act(() => state().setSelection('company', company));
+      act(() => {
+        state().setSelection('company', undefined);
+        state().setSelection('owners', []);
+      });
+      expect(state().selections).toEqual({});
+    });
+
+    it('ignores a broken link and starts from the defaults', () => {
+      const state = setup({
+        urlState: { adapter: memoryAdapter('page=-4&limit=zzz&f=%%%&s=nope&order=up') },
+      });
+      expect(state().page).toBe(1);
+      expect(state().itemsPerPage).toBe(10);
+      expect(state().filters).toEqual({});
+    });
+
+    it('keeps the page out of the URL when asked, and uses the cursor for cursor paging', () => {
+      const noPage = memoryAdapter();
+      const a = setup({ urlState: { adapter: noPage, page: false } });
+      act(() => a().setPage(3));
+      expect(noPage.read()).toBe('');
+
+      const cursorAdapter = memoryAdapter();
+      const b = setup({ urlState: { adapter: cursorAdapter }, paginationType: 'cursor' });
+      act(() => b().setCursor('abc'));
+      expect(new URLSearchParams(cursorAdapter.read()).get('cursor')).toBe('abc');
+      expect(new URLSearchParams(cursorAdapter.read()).get('page')).toBeNull();
+    });
+
+    it('prefixes the params so two tables on one page keep their own state', () => {
+      const adapter = memoryAdapter();
+      const users = setup({ urlState: { adapter, prefix: 'u_' } });
+      const orders = setup({ urlState: { adapter, prefix: 'o_' } });
+      act(() => users().setPage(2));
+      act(() => orders().setPage(5));
+      expect(new URLSearchParams(adapter.read()).get('u_page')).toBe('2');
+      expect(new URLSearchParams(adapter.read()).get('o_page')).toBe('5');
+    });
+
+    it('follows the back button', () => {
+      const adapter = memoryAdapter();
+      const state = setup({ urlState: { adapter }, initialFilters: { status: 'all' } });
+      act(() => state().setFilters({ status: 'active' }));
+
+      act(() => adapter.change(encodeQueryState({ page: 3, limit: 25 })));
+      expect(state().itemsPerPage).toBe(25);
+      expect(state().filters).toEqual({ status: 'all' });
     });
   });
 });

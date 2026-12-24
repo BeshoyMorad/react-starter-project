@@ -32,8 +32,8 @@ export default function InfiniteScrollDoc() {
                 Loaded: {items.length} / {DEMO_TOTAL}
               </span>
               <Button
+                kind="outline"
                 testId="infinite-scroll-reset"
-                outline
                 size="sm"
                 disabled={loading}
                 onClick={reset}

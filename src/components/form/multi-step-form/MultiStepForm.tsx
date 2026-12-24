@@ -99,7 +99,7 @@ export function MultiStepForm({
         <div className="flex items-center justify-end gap-3">
           <Button
             testId={`${testId}-back-button`}
-            variant="ghost"
+            kind="ghost"
             className={cn('min-w-28', isFirstStep && 'invisible')}
             onClick={multiStep.back}
           >

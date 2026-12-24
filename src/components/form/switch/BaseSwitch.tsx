@@ -4,7 +4,7 @@ import { Switch } from '@/components/ui/switch';
 import { cn } from '@/utils';
 import type { BaseSwitchProps } from './types';
 
-const toggleRowVariants = cva('inline-flex items-center', {
+const toggleRowVariants = cva('flex items-center', {
   variants: {
     size: {
       small: 'gap-2',

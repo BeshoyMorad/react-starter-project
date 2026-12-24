@@ -97,7 +97,7 @@ export function FormDialog<T extends FieldValues>({
         footer ?? (
           <>
             <DialogClose asChild>
-              <Button testId={`${testId}-cancel-button`} variant="ghost" className="min-w-35.5">
+              <Button testId={`${testId}-cancel-button`} kind="ghost" className="min-w-35.5">
                 {cancelLabel}
               </Button>
             </DialogClose>

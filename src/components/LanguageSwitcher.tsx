@@ -21,7 +21,7 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button outline size="sm" testId="language-switcher-trigger">
+        <Button kind="outline" size="sm" testId="language-switcher-trigger">
           <span className="text-base leading-none">{current.flag}</span>
           <span>{current.nativeLabel}</span>
           <span className="text-text-disabled text-xs uppercase">({current.direction})</span>

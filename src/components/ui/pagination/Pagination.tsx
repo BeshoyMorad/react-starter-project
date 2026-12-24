@@ -128,10 +128,7 @@ export function PaginationItem({
         data-selected={active ? 'true' : undefined}
         aria-current={active ? 'page' : undefined}
         disabled={disabled}
-        className={cn(
-          buttonVariants({ variant: active ? 'default' : 'ghost', outline: active, size }),
-          className
-        )}
+        className={cn(buttonVariants({ kind: active ? 'outline' : 'ghost', size }), className)}
         onClick={() => setPage(value)}
         {...props}
       />
@@ -190,11 +187,7 @@ function PaginationStep({
         data-slot={`pagination-${step}`}
         aria-label={look.label}
         disabled={disabled || atEdge}
-        className={cn(
-          buttonVariants({ variant: 'ghost', size }),
-          'gap-1 px-2.5 sm:pe-2.5',
-          className
-        )}
+        className={cn(buttonVariants({ kind: 'ghost', size }), 'gap-1 px-2.5 sm:pe-2.5', className)}
         onClick={() => setPage(target)}
         {...props}
       >

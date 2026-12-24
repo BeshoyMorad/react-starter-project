@@ -22,7 +22,7 @@ export interface SelectedChip<Option = unknown> {
 export function useComboboxSelection<Option extends Record<string, unknown>>(
   props: SelectionProps<Option>,
   value: unknown,
-  onSelected?: (option: Option | undefined) => void
+  onSelected?: (option: Option | Option[] | undefined) => void
 ) {
   const getOptionValue = (option: Option): unknown =>
     typeof props.optionValue === 'function'
@@ -62,13 +62,23 @@ export function useComboboxSelection<Option extends Record<string, unknown>>(
       : [];
 
   // Tell the parent which option is selected, now and whenever it changes.
+  // One option for a single select, the list of options for `multiple`.
+  const selected = props.multiple
+    ? selectedChips.map((chip) => chip.data).filter((option): option is Option => !!option)
+    : selectedOption;
+  // A new list is built on every render, so a list changes when its values do.
+  const selectedKey = props.multiple
+    ? selectedChips.map((chip) => `${String(chip.value)}:${chip.data ? 1 : 0}`).join('|')
+    : selectedOption;
   const onSelectedRef = useRef(onSelected);
+  const selectedRef = useRef(selected);
   useEffect(() => {
     onSelectedRef.current = onSelected;
+    selectedRef.current = selected;
   });
   useEffect(() => {
-    onSelectedRef.current?.(selectedOption);
-  }, [selectedOption]);
+    onSelectedRef.current?.(selectedRef.current);
+  }, [selectedKey]);
 
   return { getOptionValue, getOptionLabel, selectedLabel, selectedOption, selectedChips, hasValue };
 }
