@@ -22,6 +22,7 @@ export { ErrorBoundary } from './ErrorBoundary';
 export { PageWrapper, type PageWrapperProps } from './PageWrapper';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export { Tabs, type Tab, type TabsProps } from './Tabs';
+export { RouteTabs, type RouteTabsProps } from './RouteTabs';
 export { LanguageSwitcher } from './LanguageSwitcher';
 
 // PlaceHolders

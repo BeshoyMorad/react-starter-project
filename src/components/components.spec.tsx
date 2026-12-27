@@ -9,6 +9,7 @@ import { EntityAvatar } from './EntityAvatar';
 import { LanguageSwitcher } from './LanguageSwitcher';
 import { PageWrapper } from './PageWrapper';
 import { StatusBadge } from './StatusBadge';
+import { RouteTabs } from './RouteTabs';
 import { Tabs } from './Tabs';
 
 afterEach(() => {
@@ -42,7 +43,7 @@ describe('Tabs', () => {
     { name: 'Audit Log', value: '/users/audit' },
   ];
 
-  it('reports the picked tab in state mode', async () => {
+  it('reports the picked tab with a value', async () => {
     const onValueChange = vi.fn();
     render(
       <MemoryRouter>
@@ -56,11 +57,11 @@ describe('Tabs', () => {
     expect(onValueChange).toHaveBeenCalledWith('/users/audit');
   });
 
-  it('navigates and follows the URL in route mode', async () => {
+  it('navigates and follows the URL in RouteTabs', async () => {
     render(
       <MemoryRouter initialEntries={['/users/overview']}>
         <Routes>
-          <Route path="*" element={<Tabs tabs={tabs} mode="route" />} />
+          <Route path="*" element={<RouteTabs tabs={tabs} />} />
         </Routes>
       </MemoryRouter>
     );
