@@ -1,6 +1,6 @@
 import type { Meta } from '@/types/api';
 import { describe, it, expect } from 'vitest';
-import { nextEndpoint, serve, setupHook as setup, waitFor, lastUrl } from '@/tests/hookHarness';
+import { serve, setupHook as setup, waitFor, lastUrl } from '@/tests/hookHarness';
 import { useDataTable } from './useDataTable';
 import { useDataInfiniteScroll } from './useDataInfiniteScroll';
 import type { DataTableState, TableStateOptions } from './types';
@@ -45,7 +45,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   const page = (items: Item[]) => ({ data: items, meta: OFFSET_META });
 
   it('is loading, then success when rows arrive', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => page([{ id: 1 }, { id: 2 }]));
 
     const table: () => Derived = load(endpoint);
@@ -57,7 +57,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   });
 
   it('is empty when there are no rows, no search and no filters', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => page([]));
 
     const table: () => Derived = load(endpoint);
@@ -69,7 +69,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   });
 
   it('is search-empty when a search returns nothing', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => page([]));
 
     const table: () => Derived = load(endpoint, { initialSearch: 'zzz' });
@@ -81,7 +81,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   });
 
   it('is filtered-empty when filters return nothing, even with a search', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => page([]));
 
     const table: () => Derived = load(endpoint, {
@@ -96,7 +96,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   });
 
   it('is error on a failed request, and none of the empty flags are set', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => ({ message: 'Invalid', statusCode: 422 }), 422);
 
     const table: () => Derived = load(endpoint);
@@ -108,7 +108,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   });
 
   it('sends page, limit, search, filters and sort on the wire', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, () => page([{ id: 1 }]));
 
     const table: () => Derived = load(endpoint, {
@@ -129,7 +129,7 @@ describe.each(adapters)('$name derived state', ({ load }) => {
   });
 
   it('sends cursor pagination without a page and reads rows from data', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, () => ({
       data: [{ id: 1 }],
       meta: {

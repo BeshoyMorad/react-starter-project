@@ -15,6 +15,8 @@ pnpm dev            # http://localhost:5173, the showcase is the home page
 | --- | --- |
 | `pnpm build` | Type-check and build for production |
 | `pnpm test:unit` | Vitest (add `--run` for one pass) |
+| `pnpm test:coverage` | Vitest with a coverage report (`coverage/`) |
+| `pnpm test:e2e` | Playwright; first run `pnpm exec playwright install chromium` |
 | `pnpm lint` / `pnpm lint:fix` | ESLint |
 | `pnpm type-check` | Locale types, then `tsc` for the app and the config |
 | `pnpm verify` | Read-only gate: Prettier check, ESLint, type-check, build, `pnpm audit` (high and critical) and a trivy scan. One line per step, exit 1 if any failed. `--fix` formats and fixes lint first, `--fast` skips build, audit and scan, `--only lint,build` picks steps |

@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { act, renderHook } from '@testing-library/react';
 import { getIsOnline, setOnline, useNetwork, type UseNetworkOptions } from './useNetwork';
 
@@ -10,10 +10,6 @@ const mountNetwork = (options?: UseNetworkOptions) => renderHook(() => useNetwor
 describe('useNetwork', () => {
   beforeEach(() => {
     setOnline(true);
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   it('exposes the shared isOnline flag and re-renders when it changes', () => {

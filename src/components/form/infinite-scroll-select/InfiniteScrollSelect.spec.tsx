@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 import { useForm, type UseFormReturn } from 'react-hook-form';
 import { Form } from '@/components/ui/form';
 import { Field } from '@/components/form';
-import { lastUrl, nextEndpoint, serve } from '@/tests/hookHarness';
+import { lastUrl, serve } from '@/tests/hookHarness';
 import { renderWithProviders } from '@/tests/render';
 import { scrollElement } from '@/tests/scroll';
 import { InfiniteScrollSelect } from './InfiniteScrollSelect';
@@ -35,7 +35,7 @@ const usersPage = (url: URL) => {
 
 // Loose on purpose: the props type is a union (single or multiple) that `Partial` cannot keep.
 function renderSelect(props: Partial<InfiniteScrollSelectProps<User>> & object = {}) {
-  const endpoint = nextEndpoint();
+  const endpoint = '/items';
   const urls = serve(endpoint, usersPage);
   const ref: { form?: UseFormReturn<{ user?: number }> } = {};
   function Host() {
@@ -55,8 +55,8 @@ function renderSelect(props: Partial<InfiniteScrollSelectProps<User>> & object =
       </Form>
     );
   }
-  renderWithProviders(<Host />);
-  return { urls, form: () => ref.form! };
+  const { queryClient } = renderWithProviders(<Host />);
+  return { urls, queryClient, form: () => ref.form! };
 }
 
 const open = () => userEvent.click(screen.getByTestId('user'));
@@ -111,15 +111,15 @@ describe('Field.InfiniteScrollSelect', () => {
   });
 
   it('sends no request while disabled', async () => {
-    const { urls } = renderSelect({ disabled: true });
+    const { urls, queryClient } = renderSelect({ disabled: true });
 
-    await new Promise((resolve) => setTimeout(resolve, 50));
-
+    // A query that will fetch is already marked as fetching once the render has flushed.
+    expect(queryClient.isFetching()).toBe(0);
     expect(urls).toHaveLength(0);
   });
 
   it('is in the Field registry, loaded on first use', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, usersPage);
     renderWithProviders(
       <Field.InfiniteScrollSelect testId="lazy-user" endpoint={endpoint} queryKey={[endpoint]} />

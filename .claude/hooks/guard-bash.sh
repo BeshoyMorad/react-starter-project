@@ -8,6 +8,9 @@ if [[ $# -gt 0 ]]; then cmd="$*"; else cmd=$(jq -r '.tool_input.command // empty
 if [[ "$cmd" =~ (vitest|test:unit) && ! "$cmd" =~ (--run|vitest[[:space:]]+run|--watch=false|[[:space:]]-r[[:space:]]) ]]; then
   echo "Blocked: vitest starts watch mode and hangs. Run 'pnpm test:unit --run <file>'." >&2; exit 2
 fi
+if [[ "$cmd" =~ (playwright[[:space:]]+test|test:e2e).*(--ui|--debug) || "$cmd" =~ playwright[[:space:]]+show-(report|trace) ]]; then
+  echo "Blocked: opens a window or a server and hangs. Run 'pnpm test:e2e' (list reporter)." >&2; exit 2
+fi
 if [[ "$cmd" =~ git[[:space:]]+push.*(--force|[[:space:]]-f([[:space:]]|$)) ]]; then
   echo "Blocked: force push. Ask the user first." >&2; exit 2
 fi

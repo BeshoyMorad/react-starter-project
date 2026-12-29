@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { act } from '@testing-library/react';
-import { lastUrl, nextEndpoint, serve, setupHook, waitFor } from '@/tests/hookHarness';
+import { lastUrl, serve, setupHook, waitFor } from '@/tests/hookHarness';
 import { useDataTable } from './useDataTable';
 
 interface Row {
@@ -43,7 +43,7 @@ const lastPage = (urls: URL[]) => lastUrl(urls).searchParams.get('page');
 describe('useDataTable navigation', () => {
   describe('offset pagination', () => {
     const setup = () => {
-      const endpoint = nextEndpoint();
+      const endpoint = '/items';
       const urls = serve(endpoint, offsetResponse);
       const table = setupHook(() => useDataTable<Row>({ endpoint, queryKey: [endpoint] }));
       return { table, urls };
@@ -125,7 +125,7 @@ describe('useDataTable navigation', () => {
 
   describe('cursor pagination', () => {
     const setup = () => {
-      const endpoint = nextEndpoint();
+      const endpoint = '/items';
       const urls = serve(endpoint, cursorResponse);
       const table = setupHook(() =>
         useDataTable<Row>({ endpoint, queryKey: [endpoint], paginationType: 'cursor' })

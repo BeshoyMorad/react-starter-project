@@ -1,5 +1,6 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach } from 'vitest';
 import axios, { type AxiosInstance } from 'axios';
+import { act } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { server } from '@/tests/setup';
 import { paths } from '@/router/paths';
@@ -44,10 +45,6 @@ describe('api client', () => {
     localStorage.clear();
     useAuthStore.setState(initialAuth, true);
     router.navigate.mockClear();
-  });
-
-  afterEach(() => {
-    vi.restoreAllMocks();
   });
 
   describe('requests', () => {
@@ -168,13 +165,20 @@ describe('api client', () => {
 
     it('shares one refresh between concurrent 419 responses', async () => {
       serveUntilRefreshed();
+      // Holds the refresh open until both responses have reached the client, however long they take.
+      const { adapter } = api.defaults;
+      const send = axios.getAdapter(adapter);
+      let answered = 0;
+      api.defaults.adapter = (config) => send(config).finally(() => answered++);
       const refresh = vi.fn(async () => {
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        await vi.waitFor(() => expect(answered).toBe(2));
+        await act(() => Promise.resolve());
         setAuth({ accessToken: 'new' });
       });
       setAuth({ getRefreshToken: refresh });
 
       const [a, b] = await Promise.all([api.get('/ping'), api.get('/ping')]);
+      api.defaults.adapter = adapter;
 
       expect(a.data).toEqual({ ok: true });
       expect(b.data).toEqual({ ok: true });

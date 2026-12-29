@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { useState } from 'react';
-import { act, fireEvent, render } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { ImageViewer } from './ImageViewer';
 import type { ImageViewerProps } from './types';
 
@@ -30,7 +30,7 @@ function Host(props: Partial<ImageViewerProps> & { onIndex?: (index: number) => 
 }
 
 // The viewer renders in a portal, so it is found in the document.
-const q = (id: string) => document.body.querySelector<HTMLElement>(`[data-test-id="iv-${id}"]`);
+const q = (id: string) => screen.queryByTestId(`iv-${id}`);
 const click = (id: string) => act(() => q(id)?.click());
 const style = () => q('image')?.getAttribute('style') ?? '';
 const press = (key: string) =>
@@ -39,11 +39,6 @@ const press = (key: string) =>
       .querySelector('[data-slot="image-viewer"]')
       ?.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }));
   });
-
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.unstubAllGlobals();
-});
 
 describe('ImageViewer', () => {
   it('renders nothing while closed and the first image when open', () => {

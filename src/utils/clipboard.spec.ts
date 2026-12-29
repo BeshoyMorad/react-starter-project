@@ -9,7 +9,6 @@ Object.defineProperty(document, 'execCommand', { value: execCommand, configurabl
 
 afterEach(() => {
   setClipboard(undefined);
-  vi.unstubAllGlobals();
   execCommand.mockClear();
   execCommand.mockReturnValue(true);
 });

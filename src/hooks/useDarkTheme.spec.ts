@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 // A server render has no `document`. Importing the hook there must not throw.
 
 afterEach(() => {
+  // Before setup's own teardown, which needs `document` back.
   vi.unstubAllGlobals();
   vi.resetModules();
   localStorage.clear();

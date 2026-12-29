@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router';
@@ -11,10 +11,6 @@ import { PageWrapper } from './PageWrapper';
 import { StatusBadge } from './StatusBadge';
 import { RouteTabs } from './RouteTabs';
 import { Tabs } from './Tabs';
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 describe('StatusBadge', () => {
   it('colours each variant with the semantic tokens', () => {

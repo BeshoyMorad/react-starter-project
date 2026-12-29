@@ -1,14 +1,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { act } from '@testing-library/react';
 import type { TableContract } from '@/lib/table';
-import {
-  fetchFetcher as realFetch,
-  lastUrl,
-  nextEndpoint,
-  serve,
-  setupHook,
-  waitFor,
-} from '@/tests/hookHarness';
+import { fetchFetcher as realFetch, lastUrl, serve, setupHook, waitFor } from '@/tests/hookHarness';
 import { useDataTable } from './useDataTable';
 import { useDataInfiniteScroll } from './useDataInfiniteScroll';
 
@@ -52,7 +45,7 @@ const fetchFetcher = vi.fn(realFetch);
 
 describe('swapping the transport (fetch instead of Axios)', () => {
   it('useDataTable loads, sends the contract params, and reports errors', async () => {
-    const ok = nextEndpoint();
+    const ok = '/items';
     const urls = serve(ok, () => ({ data: [{ id: 1 }], meta: null }));
     const table = setupHook(() =>
       useDataTable<Row>({
@@ -70,7 +63,7 @@ describe('swapping the transport (fetch instead of Axios)', () => {
     expect(lastUrl(urls).searchParams.get('search')).toBe('ann');
     expect(lastUrl(urls).searchParams.get('filters[status]')).toBe('active');
 
-    const failing = nextEndpoint();
+    const failing = '/broken';
     serve(failing, () => ({}), 500);
     const broken = setupHook(() =>
       useDataTable<Row>({ endpoint: failing, queryKey: [failing], fetcher: fetchFetcher })
@@ -80,7 +73,7 @@ describe('swapping the transport (fetch instead of Axios)', () => {
   });
 
   it('useDataInfiniteScroll pages through it', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, (url) => {
       const page = Number(url.searchParams.get('page') ?? 1);
       return {
@@ -105,7 +98,7 @@ describe('swapping the transport (fetch instead of Axios)', () => {
 
 describe('swapping the API contract', () => {
   it('useDataTable sends the contract params, reads its response and pages with it', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, dialectResponse);
     const table = setupHook(() =>
       useDataTable<Row>({
@@ -134,7 +127,7 @@ describe('swapping the API contract', () => {
   });
 
   it('useDataInfiniteScroll asks the contract for the next page', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, dialectResponse);
     const list = setupHook(() =>
       useDataInfiniteScroll<Row>({
@@ -161,7 +154,7 @@ describe('swapping the API contract', () => {
   });
 
   it('the contract owns the empty-state facts: a search with no rows is search-empty', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => ({ results: [], page: 1, hasMore: false }));
     const table = setupHook(() =>
       useDataTable<Row>({

@@ -1,6 +1,6 @@
 ---
 name: test-writer
-description: Writes Vitest unit tests for hooks, services, schemas, utils, and components in this repo. Use after a feature is implemented or when asked to add test coverage.
+description: Writes Vitest unit tests and Playwright e2e specs for hooks, services, schemas, utils, and components in this repo. Use after a feature is implemented or when asked to add test coverage.
 model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
@@ -9,14 +9,12 @@ You write focused Vitest tests that match the existing ones. The repo is a Vite 
 
 ## Rules
 
-- Put `*.spec.ts` (`*.spec.tsx` for components) next to the code under test.
-- Start from `tests/setup.ts`: it provides the MSW `server`, and `tests/render.tsx` gives `renderWithProviders` and `renderHookWithProviders` (TanStack Query and a memory router). Reuse them. Do not build a second harness.
-- Find elements with `screen.getByTestId` (`data-test-id` values from `TEST_IDS`), or by role and label. Do not select by CSS class or text that translations can change.
-- Mock HTTP with MSW handlers on `server`, not by stubbing the API client.
-- Test behavior: inputs, outputs, callbacks, visible states (loading, empty, error). Do not assert implementation details.
-- Prefer one assertion topic per `it`. No snapshots for whole components.
-- Never touch files under `src/` other than `*.spec.ts` (and `tests/`). If the code is untestable as written, report why instead of rewriting it.
+- Read `.claude/rules/testing.md` first and follow it. It is the single source for how tests are written here.
+- Unit and component specs: `*.spec.ts` (`*.spec.tsx` for components) next to the code under test, using the harness in `tests/`. Do not build a second one.
+- A new page or a changed sign-in, create, edit or delete flow also gets an e2e spec in `e2e/*.spec.ts`: the happy path and one error state.
+- For every new test, break the code once, see the test fail, then restore the code exactly.
+- Besides that temporary break, write only `*.spec.ts(x)` files, `tests/` and `e2e/`. If the code is untestable as written or a test shows a bug, report it instead of changing the code.
 
 ## Run
 
-Run one file with `pnpm test:unit --run <file>`. Never run vitest without `--run` (watch mode hangs). Run only the file you wrote, report the exit code and the failing test names, and fix your own test until it passes. Do not run the full suite.
+Run one file with `pnpm test:unit --run <file>`. Never run vitest without `--run` (watch mode hangs). Run only the file you wrote, report the exit code and the failing test names, and fix your own test until it passes. Do not run the full suite. For an e2e spec: `pnpm test:e2e <file>`.

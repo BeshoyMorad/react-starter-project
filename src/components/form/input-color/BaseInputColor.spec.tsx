@@ -32,8 +32,7 @@ const mount = (props: Partial<BaseInputColorProps> = {}) => {
   return { values, validations };
 };
 
-const textInput = () =>
-  document.querySelector('input[data-test-id="color"]') as HTMLInputElement | null;
+const textInput = () => screen.queryByTestId('color') as HTMLInputElement | null;
 const type = (value: string) => fireEvent.change(textInput()!, { target: { value } });
 
 describe('default variant', () => {

@@ -5,7 +5,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { TEST_IDS } from '@/constants/testIds';
 import { resolvePagination, type TableContract, type TablePagination } from '@/lib/table';
 import { useDataTable } from '@/hooks/useDataTable';
-import { fetchFetcher, lastUrl, nextEndpoint, serve, waitFor } from '@/tests/hookHarness';
+import { fetchFetcher, lastUrl, serve, waitFor } from '@/tests/hookHarness';
 import { renderWithProviders } from '@/tests/render';
 import { Table, type TableProps } from './Table';
 
@@ -192,7 +192,7 @@ describe('Table with a foreign backend contract', () => {
       : { rows: [{ id: 1, name: 'Ann' }], next: 'c2', prev: null };
 
   it('renders rows and pagination, pages with its own params, and never sends limit or page', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, foreignResponse);
 
     function Harness() {

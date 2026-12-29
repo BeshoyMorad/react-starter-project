@@ -66,6 +66,12 @@ describe('ConfirmDialog', () => {
     expect(dialog()).toBeInTheDocument();
   });
 
+  it('marks Confirm busy while loading', () => {
+    renderDialog({ loading: true, open: true });
+
+    expect(screen.getByTestId('delete-confirm-button')).toHaveAttribute('aria-busy', 'true');
+  });
+
   it('uses the given button labels', async () => {
     renderDialog({ cancelLabel: 'إلغاء', confirmLabel: 'حذف' });
     await open();

@@ -6,7 +6,17 @@ import globals from 'globals';
 import typescriptEslint from 'typescript-eslint';
 
 export default typescriptEslint.config(
-  { ignores: ['*.d.ts', '**/coverage', '**/dist', 'node_modules'] },
+  {
+    ignores: [
+      '*.d.ts',
+      '**/coverage',
+      '**/playwright-report',
+      '**/test-results',
+      '**/blob-report',
+      '**/dist',
+      'node_modules',
+    ],
+  },
   {
     extends: [
       eslint.configs.recommended,
@@ -85,7 +95,7 @@ export default typescriptEslint.config(
     rules: { 'max-lines': 'off' },
   },
   {
-    files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.test.ts', 'tests/**/*.{ts,tsx}'],
+    files: ['**/*.spec.ts', '**/*.spec.tsx', '**/*.test.ts', 'e2e/**/*.ts', 'tests/**/*.{ts,tsx}'],
     rules: {
       'max-lines': 'off',
       'max-lines-per-function': 'off',

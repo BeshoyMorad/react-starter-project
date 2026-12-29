@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { act } from '@testing-library/react';
-import { lastUrl, nextEndpoint, serve, setupHook, waitFor } from '@/tests/hookHarness';
+import { lastUrl, serve, setupHook, waitFor } from '@/tests/hookHarness';
 import { useDataInfiniteScroll } from './useDataInfiniteScroll';
 
 interface Row {
@@ -31,7 +31,7 @@ const nextPage = (list: () => { fetchNextPage: () => Promise<unknown> }) =>
 
 describe('useDataInfiniteScroll paging', () => {
   it('appends each page and stops when the server has no next page', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, offsetResponse);
     const list = setupHook(() => useDataInfiniteScroll<Row>({ endpoint, queryKey: [endpoint] }));
 
@@ -46,7 +46,7 @@ describe('useDataInfiniteScroll paging', () => {
   });
 
   it('exposes the normalized pagination of the latest page', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, offsetResponse);
     const list = setupHook(() => useDataInfiniteScroll<Row>({ endpoint, queryKey: [endpoint] }));
     await waitFor(() => expect(list().pagination).toMatchObject({ page: 1, hasNext: true }));
@@ -57,7 +57,7 @@ describe('useDataInfiniteScroll paging', () => {
   });
 
   it('keeps loading pages from a backend that never reports the current page', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, (url) => {
       const page = Number(url.searchParams.get('page'));
       // Only "is there more": no page number, no total.
@@ -76,7 +76,7 @@ describe('useDataInfiniteScroll paging', () => {
   });
 
   it('follows next cursors for cursor pagination', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, (url) => {
       const cursor = url.searchParams.get('cursor');
       return {
@@ -103,7 +103,7 @@ describe('useDataInfiniteScroll paging', () => {
   });
 
   it('reads rows through extractData when the payload is wrapped', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     serve(endpoint, () => ({
       data: { items: [{ id: 7 }] },
       meta: { ...offsetResponse(new URL('http://x/?page=2')).meta },
@@ -120,7 +120,7 @@ describe('useDataInfiniteScroll paging', () => {
   });
 
   it('starts over from page 1 when the search settles', async () => {
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, offsetResponse);
     const list = setupHook(() =>
       useDataInfiniteScroll<Row>({ endpoint, queryKey: [endpoint], searchDebounce: 10 })

@@ -9,11 +9,6 @@ export function setupHook<T>(hook: () => T): () => T {
   return () => result.current;
 }
 
-let endpointSeq = 0;
-
-/** A unique endpoint per test, so no cached response leaks between tests. */
-export const nextEndpoint = () => `/items-${++endpointSeq}`;
-
 /** Registers a GET handler on the shared MSW server and returns the URLs it received. */
 export function serve(endpoint: string, respond: (url: URL) => object, status = 200) {
   const urls: URL[] = [];

@@ -27,8 +27,10 @@
     "scan:secrets": "trivy fs --severity HIGH,CRITICAL --exit-code 1 --include-dev-deps --skip-version-check --skip-dirs \"**/node_modules,**/dist,**/.nuxt,**/.output,**/.next,**/.turbo,**/graphify-out\" --skip-files \"**/.env\" --scanners secret --quiet .",
     "format:check": "prettier --check \"src/**/*.{js,ts,tsx,json,css}\"",
     "locales:types": "node scripts/generate-locale-types.ts",
-    "type-check": "pnpm locales:types && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json",
+    "type-check": "pnpm locales:types && tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.e2e.json",
     "test:unit": "vitest",
+    "test:coverage": "vitest --run --coverage",
+    "test:e2e": "playwright test",
     "verify": "node scripts/verify.mjs",
     "prepare": "husky"
   },
@@ -77,6 +79,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "@tanstack/react-query-devtools": "^5.108.7",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -85,6 +88,7 @@
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^10.16.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-react-hooks": "^7.1.1",

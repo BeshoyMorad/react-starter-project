@@ -1,7 +1,7 @@
 ---
 name: verify
 description: Run the narrowest checks that prove a change works (lint on changed files, typecheck, the relevant spec). Use before declaring a task done, or when asked to "verify", "check", or "make sure it passes".
-allowed-tools: Bash(pnpm exec eslint:*), Bash(pnpm exec prettier:*), Bash(pnpm exec tsc:*), Bash(pnpm exec vitest --run:*), Bash(pnpm type-check:*), Bash(pnpm test:unit --run:*), Bash(pnpm lint:*), Bash(git diff:*), Bash(git status:*), Bash(pnpm verify:*), Bash(pnpm audit:deps:*), Bash(pnpm scan:*)
+allowed-tools: Bash(pnpm exec eslint:*), Bash(pnpm exec prettier:*), Bash(pnpm exec tsc:*), Bash(pnpm exec vitest --run:*), Bash(pnpm type-check:*), Bash(pnpm test:unit --run:*), Bash(pnpm lint:*), Bash(git diff:*), Bash(git status:*), Bash(pnpm verify:*), Bash(pnpm audit:deps:*), Bash(pnpm scan:*), Bash(pnpm test:e2e:*), Bash(pnpm test:coverage:*)
 ---
 
 # Verify a change
@@ -12,6 +12,7 @@ Run the narrowest check that covers the change. Never run the full test suite un
 2. Lint the changed `.tsx`/`.ts` files: `pnpm exec eslint <files>`. Format check: `pnpm exec prettier --check <files>`.
 3. Typecheck: the `type-check` script when `package.json` has one (`pnpm type-check`), else `pnpm exec tsc --noEmit`.
 4. Tests: run the spec next to each changed file, or the closest one, with `--run` (`pnpm test:unit --run <spec>` when that script exists, else `pnpm exec vitest --run <spec>`). Plain vitest starts watch mode and hangs. If a changed file has no spec and holds logic (hook, service, schema, util), say so.
+   If `package.json` has `test:e2e` and the change touches a route, a page or a sign-in flow, run `pnpm test:e2e` too. Otherwise leave e2e alone. `test:coverage` is for finding gaps, not a gate.
 5. Locale files changed? Confirm every language has the same keys.
 6. Capture each exit code explicitly, for example `pnpm type-check > /tmp/tc.txt 2>&1; echo "exit $?"`. A pipe hides the status.
 

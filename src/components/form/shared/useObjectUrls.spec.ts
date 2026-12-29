@@ -1,5 +1,5 @@
 import { renderHook } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { MediaValue } from '@/types/media';
 import { useObjectUrls } from './useObjectUrls';
 
@@ -25,8 +25,6 @@ describe('useObjectUrls', () => {
     URL.createObjectURL = createSpy;
     URL.revokeObjectURL = revokeSpy;
   });
-
-  afterEach(() => vi.restoreAllMocks());
 
   const setup = () => {
     const { result, unmount } = renderHook(() => useObjectUrls());

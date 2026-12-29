@@ -30,7 +30,8 @@ Apply every group to the changed lines. Each group matches a module of the PR re
 - **Security:** `dangerouslySetInnerHTML`/`innerHTML`, `target="_blank"` without `rel`, unvalidated redirects, secrets or tokens outside `src/stores/auth.ts`, `localStorage`/`sessionStorage` used directly, raw server errors shown (`.claude/rules/security.md`)
 - **Performance:** lists without a stable `key`, heavy libraries imported whole, no lazy route/component, requests per keystroke, big lists rendered in full instead of windowed
 - **Text and routing:** hard-coded UI text; `en`/`ar` key mismatch; English left in `ar`; literal URLs instead of `paths`; route missing `handle.title`, `lazy` import, or the `authGuard`/`guestGuard` loader
-- **Structure and tests:** new module not following `modules/<feature>/`; files over 300 lines; new logic without a spec
+- **Structure:** new module not following `modules/<feature>/`; files over 300 lines
+- **Tests:** new logic without a spec; a new page without an e2e happy path; sleeps (`setTimeout`, `waitForTimeout`); raw `[data-test-id=...]` or class selectors; MSW `bypass` or a stubbed API client; snapshots; a test that cannot fail (no assertion, or asserting "nothing happened" before anything could) (`.claude/rules/testing.md`)
 
 ## Output
 

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { downloadImage, downloadName, isSafeImageSrc, normalizeImages } from './images';
 
 describe('normalizeImages', () => {
@@ -38,8 +38,6 @@ describe('isSafeImageSrc', () => {
 });
 
 describe('downloadImage', () => {
-  afterEach(() => vi.restoreAllMocks());
-
   const spyLinks = () => {
     const clicks: { href: string; download: string }[] = [];
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (

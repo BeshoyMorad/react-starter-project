@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { beforeAll, afterEach, afterAll } from 'vitest';
+import { beforeAll, afterEach, afterAll, expect } from 'vitest';
 import { setupServer } from 'msw/node';
 import { cleanup, configure } from '@testing-library/react';
 import { fetchTableData } from '@/lib/api/table';
@@ -41,13 +41,23 @@ configure({ testIdAttribute: 'data-test-id' });
 configureTable({ fetcher: fetchTableData });
 configureUpload({ uploader: starterUploader });
 
+// Every request a test triggers needs a handler. `'error'` fails the request; code under test may
+// swallow that, so the test is failed too.
+const unhandled: string[] = [];
+server.events.on('request:unhandled', ({ request }) => {
+  unhandled.push(`${request.method} ${request.url}`);
+});
+
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: 'bypass' });
+  server.listen({ onUnhandledRequest: 'error' });
 });
 
 afterEach(() => {
   cleanup();
   server.resetHandlers();
+  localStorage.clear();
+  sessionStorage.clear();
+  expect(unhandled.splice(0), 'requests without an MSW handler').toEqual([]);
 });
 
 afterAll(() => {

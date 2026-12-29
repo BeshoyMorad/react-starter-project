@@ -9,7 +9,7 @@ React 19 SPA (Vite 8, `tsc`), TypeScript, Tailwind CSS v4 with Radix UI primitiv
 ## Commands
 
 - Dev: `pnpm dev` · Typecheck: `pnpm type-check` · Lint: `pnpm lint` (`pnpm lint:fix`) · Format: `pnpm format`
-- Unit: `pnpm test:unit --run <file>` · Locale types: `pnpm locales:types` (runs inside `type-check`)
+- Unit: `pnpm test:unit --run <file>` · Coverage: `pnpm test:coverage` · E2E: `pnpm test:e2e` (Playwright, `e2e/`; first run `pnpm exec playwright install chromium`) · Locale types: `pnpm locales:types` (runs inside `type-check`)
 - `pnpm verify`: format check, lint, type-check, build, dependency audit and trivy scan, all read-only. `--fix` formats and fixes lint first, `--fast` skips build, audit and scan. Also `pnpm audit:deps`, `pnpm scan`.
 - Verify a change with lint on the changed files, typecheck, and the relevant spec only. Never run the full suite unless asked. `pnpm test:unit` alone starts watch mode and hangs, so always pass `--run`.
 - **Done means verified.** Before you report a task finished, run `pnpm verify` once and report each step's result (passed, failed, skipped). Fix failures your change caused; report pre-existing ones instead of fixing them. A skipped step (offline, no trivy) is not a pass: say so.
@@ -61,7 +61,7 @@ Detailed rules live in `.claude/rules/`: `kit/` holds the rules about the shared
 - `.claude/rules/routing.md`: `src/router/**`, `src/modules/**/*.routes.tsx`
 - `.claude/rules/security.md`: `**/*.tsx`, `**/*.ts`
 - `.claude/rules/state-management.md`: `src/stores/**`, `**/stores/**`, `src/hooks/**`
-- `.claude/rules/testing.md`: `**/*.spec.ts`, `**/*.spec.tsx`, `**/tests/**`, `**/vitest.config.ts`
+- `.claude/rules/testing.md`: `**/*.spec.ts`, `**/*.spec.tsx`, `tests/**`, `e2e/**`, `vitest.config.ts`, `playwright.config.ts`
 - `.claude/rules/uploads.md`: `**/*.tsx`, `src/hooks/**`, `src/components/form/**`, `**/schemas/**/*.ts`
 - `.claude/rules/react-ui.md`: `**/*.tsx`
 - `.claude/rules/kit/accessibility-and-ux.md`: `**/*.tsx`, `src/css/**`

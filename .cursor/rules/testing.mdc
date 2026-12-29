@@ -1,6 +1,6 @@
 ---
-description: Testing (Vitest). Mirrors .claude/rules/testing.md
-globs: **/*.spec.ts, **/*.spec.tsx, **/tests/**, **/vitest.config.ts
+description: Testing (Vitest and Playwright). Mirrors .claude/rules/testing.md
+globs: **/*.spec.ts, **/*.spec.tsx, tests/**, e2e/**, vitest.config.ts, playwright.config.ts
 alwaysApply: false
 ---
 

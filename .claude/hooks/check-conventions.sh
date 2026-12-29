@@ -3,6 +3,13 @@
 
 file="$1"
 [[ "$file" =~ \.(ts|tsx)$ ]] || exit 0
+
+# Specs get one check of their own: waiting on the clock.
+if [[ "$file" =~ \.spec\.tsx?$ ]]; then
+  hits=$(grep -nE 'waitForTimeout|setTimeout' "$file" | head -5)
+  [[ -n "$hits" ]] && printf 'Fixed sleep in a spec (%s): wait with vi.waitFor / flushPromises, or expect(locator) in e2e:\n%s\n' "$file" "$hits"
+  exit 0
+fi
 [[ "$file" =~ (\.spec\.tsx?|\.test\.tsx?|\.d\.ts|/tests/|\.generated\.ts)$ ]] && exit 0
 
 out=""

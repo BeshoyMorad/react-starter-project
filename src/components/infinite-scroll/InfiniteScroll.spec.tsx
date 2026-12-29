@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
 import { scrollElement } from '@/tests/scroll';
 import { InfiniteScroll, type InfiniteScrollProps } from './InfiniteScroll';
@@ -21,10 +21,6 @@ function renderList(props: Partial<InfiniteScrollProps<string>> = {}) {
   const container = view.container.firstElementChild!;
   return { ...view, onLoadMore, container };
 }
-
-afterEach(() => {
-  vi.restoreAllMocks();
-});
 
 describe('InfiniteScroll', () => {
   it('asks for more when scrolled near the end, not before', () => {

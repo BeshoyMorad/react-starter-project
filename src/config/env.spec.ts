@@ -21,7 +21,6 @@ describe('config/env', () => {
 
   afterEach(() => {
     vi.unstubAllEnvs();
-    vi.restoreAllMocks();
   });
 
   it('exposes the validated variables', async () => {

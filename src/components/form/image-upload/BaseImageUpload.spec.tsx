@@ -64,7 +64,6 @@ beforeEach(() => {
 
 afterEach(() => {
   messages.length = 0;
-  vi.restoreAllMocks();
 });
 
 describe('BaseImageUpload', () => {

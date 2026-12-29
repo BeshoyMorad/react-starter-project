@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, vi, beforeAll } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
@@ -14,10 +14,6 @@ const ids = TEST_IDS.auth.login;
 beforeAll(async () => {
   await setupI18n();
   await setLocale('en');
-});
-
-afterEach(() => {
-  vi.restoreAllMocks();
 });
 
 const fill = async (email: string, password: string) => {
@@ -52,6 +48,25 @@ describe('Login', () => {
 
     await waitFor(() => expect(goBack).toHaveBeenCalledOnce());
     expect(useAuthStore.getState().accessToken).toBe('a1');
+  });
+
+  it('disables the button while the request is in flight', async () => {
+    let answer!: () => void;
+    const held = new Promise<void>((resolve) => (answer = resolve));
+    vi.spyOn(redirect, 'handleRedirect').mockImplementation(() => {});
+    server.use(
+      http.post('*/login', async () => {
+        await held;
+        return HttpResponse.json({ data: { access_token: 'a1' } });
+      })
+    );
+    renderWithProviders(<Login />);
+
+    await fill('ann@mail.test', 'correct-horse-battery');
+
+    await waitFor(() => expect(screen.getByTestId(ids.submitButton)).toBeDisabled());
+    answer();
+    await waitFor(() => expect(screen.getByTestId(ids.submitButton)).toBeEnabled());
   });
 
   it('puts the server error under the password field', async () => {

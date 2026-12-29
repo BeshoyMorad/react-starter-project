@@ -2,14 +2,7 @@ import { describe, it, expect, afterEach } from 'vitest';
 import { act } from '@testing-library/react';
 import { configureTable, createContract, resetTableConfig } from '@/lib/table';
 import { fetchTableData } from '@/lib/api/table';
-import {
-  fetchFetcher,
-  lastUrl,
-  nextEndpoint,
-  serve,
-  setupHook,
-  waitFor,
-} from '@/tests/hookHarness';
+import { fetchFetcher, lastUrl, serve, setupHook, waitFor } from '@/tests/hookHarness';
 import { useDataTable } from './useDataTable';
 import { useDataInfiniteScroll } from './useDataInfiniteScroll';
 
@@ -52,7 +45,7 @@ const drfPage = (url: URL) => {
 describe('useDataTable with a configured backend', () => {
   it('sends the configured param names and reads the configured response', async () => {
     configureDrf();
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, drfPage);
     const table = setupHook(() =>
       useDataTable<Row>({
@@ -75,7 +68,7 @@ describe('useDataTable with a configured backend', () => {
 
   it('goes to the next page with the configured contract', async () => {
     configureDrf();
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, drfPage);
     const table = setupHook(() => useDataTable<Row>({ endpoint, queryKey: [endpoint] }));
 
@@ -88,7 +81,7 @@ describe('useDataTable with a configured backend', () => {
 
   it('useDataInfiniteScroll reads the same configuration', async () => {
     configureDrf();
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, drfPage);
     const list = setupHook(() =>
       useDataInfiniteScroll<Row>({ endpoint, queryKey: [endpoint], initialSearch: 'bo' })
@@ -100,7 +93,7 @@ describe('useDataTable with a configured backend', () => {
 
   it('a call can still override the configured contract', async () => {
     configureDrf();
-    const endpoint = nextEndpoint();
+    const endpoint = '/items';
     const urls = serve(endpoint, () => ({ data: [{ id: 9 }], meta: null }));
     const table = setupHook(() =>
       useDataTable<Row>({
